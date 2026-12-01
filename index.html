@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perpetuum Impossibile — Interactive 3D Atlas of Perpetual Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container" aria-label="Interactive 3D Perpetual Motion Exhibition"></div>
+
+  <!-- Subtle Rotunda Hover Tooltip -->
+  <div id="rotunda-tooltip" class="rotunda-tooltip hidden" role="tooltip">
+    <div class="tooltip-kind"></div>
+    <div class="tooltip-title"></div>
+    <div class="tooltip-meta"></div>
+  </div>
+
+  <!-- Top Observatory Header -->
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="32" height="32">
+          <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.7" />
+          <circle cx="18" cy="18" r="9.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+          <path d="M18 2.5 L18 8.5 M18 27.5 L18 33.5 M2.5 18 L8.5 18 M27.5 18 L33.5 18" stroke="currentColor" stroke-width="1.2" />
+          <path d="M18 8.5 A9.5 9.5 0 0 1 27.5 18" fill="none" stroke="#48d1f0" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="18" cy="18" r="2.6" fill="currentColor" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>PERPETUUM IMPOSSIBILE</h1>
+        <p>Interactive 3D Atlas of Perpetual Motion · First &amp; Second Kind</p>
+      </div>
+    </div>
+
+    <nav class="top-actions" aria-label="View Modes">
+      <button id="btn-rotunda" class="pill-btn" title="Toggle Grand Rotunda Gallery View (G)">
+        <span class="dot-icon"></span>
+        <span>Grand Rotunda (18)</span>
+      </button>
+      <button id="btn-atlas" class="pill-btn" title="Open Full Exhibition Index (A)">
+        <span>Catalog &amp; Laws</span>
+      </button>
+      <button id="btn-audio" class="icon-btn" title="Toggle Ambient Mechanical Soundscape (M)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path id="audio-wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07" opacity="0.35" />
+          <path id="audio-wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14" opacity="0.2" />
+          <line id="audio-mute-line" x1="22" y1="2" x2="2" y2="22" stroke="#ff6b4a" stroke-width="2" />
+        </svg>
+      </button>
+      <button id="btn-toggle-panel" class="icon-btn" title="Toggle Scientific Dossier (I)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <line x1="15" y1="3" x2="15" y2="21" />
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Left Subtle Wing Indicator (Visible in Focus Mode) -->
+  <aside id="exhibit-badge" class="exhibit-badge">
+    <div class="badge-top">
+      <span id="badge-numeral" class="badge-numeral">I</span>
+      <span id="badge-kind" class="badge-kind kind-1">FIRST KIND · ΔE &gt; 0</span>
+    </div>
+    <h2 id="badge-title">Bhāskara's Mercury Wheel</h2>
+    <p id="badge-meta">Bhāskara II · c. 1150 · Ujjain, India</p>
+    <div id="mode-status-banner" class="mode-status dream">
+      <span class="pulse-dot"></span>
+      <span id="mode-status-text">INVENTOR'S DREAM · Idealized Perpetual Fantasy</span>
+    </div>
+  </aside>
+
+  <!-- Right Floating Scientific Dossier -->
+  <aside id="dossier-panel" class="dossier-panel" aria-label="Scientific Dossier">
+    <div class="dossier-scroll">
+      <div class="dossier-header">
+        <span id="dossier-category" class="chip">OVERBALANCED GRAVITY</span>
+        <span id="dossier-law" class="law-tag">Violates 1st Law</span>
+      </div>
+
+      <div class="equation-box">
+        <div class="equation-label">GOVERNING THERMODYNAMIC IDENTITY</div>
+        <div id="dossier-equation" class="equation-math">∮ <b>F</b> · d<b>r</b> = 0 &nbsp;⇒&nbsp; ΔE<sub>net</sub> = 0</div>
+      </div>
+
+      <!-- Live Telemetry & Sparkline -->
+      <section class="telemetry-card">
+        <div class="telemetry-head">
+          <span>LIVE THERMODYNAMIC TELEMETRY</span>
+          <span id="telemetry-state" class="telemetry-pill">DREAMING</span>
+        </div>
+        <div class="telemetry-grid">
+          <div class="metric">
+            <span id="metric-1-label" class="metric-label">Net Torque</span>
+            <span id="metric-1-val" class="metric-val">+0.00</span>
+          </div>
+          <div class="metric">
+            <span id="metric-2-label" class="metric-label">Kinetic Energy</span>
+            <span id="metric-2-val" class="metric-val">0.00 J</span>
+          </div>
+          <div class="metric">
+            <span id="metric-3-label" class="metric-label">Law Deficit</span>
+            <span id="metric-3-val" class="metric-val">0.00</span>
+          </div>
+        </div>
+        <canvas id="telemetry-chart" width="310" height="72" aria-label="Real-time energy and entropy plot"></canvas>
+      </section>
+
+      <!-- Interactive Machine Parameter -->
+      <section class="param-card">
+        <div class="param-header">
+          <label for="param-slider" id="param-label">Damping / Friction</label>
+          <span id="param-value" class="param-value">0.35</span>
+        </div>
+        <input id="param-slider" type="range" min="0" max="1" step="0.01" value="0.35" />
+        <p id="param-hint" class="param-hint">Adjust physical parameter to observe how equilibrium or temperature gradient governs motion.</p>
+      </section>
+
+      <!-- Narrative Tabs: Claim vs Refutation -->
+      <section class="dossier-section">
+        <h3><span class="accent-bar dream-bar"></span>The Inventor's Dream</h3>
+        <p id="dossier-dream"></p>
+      </section>
+
+      <section class="dossier-section">
+        <h3><span class="accent-bar reality-bar"></span>The Physical Reality</h3>
+        <p id="dossier-reality"></p>
+      </section>
+
+      <blockquote id="dossier-quote" class="historical-quote"></blockquote>
+    </div>
+  </aside>
+
+  <!-- Rotunda Wing Overlay Banner (Visible only in Rotunda Mode) -->
+  <div id="rotunda-banner" class="rotunda-banner hidden">
+    <div class="wing-label west">
+      <span class="wing-dot first"></span>
+      <div>
+        <strong>WEST ARC · FIRST KIND (I–IX)</strong>
+        <small>Violates Conservation of Energy (1st Law)</small>
+      </div>
+    </div>
+    <div class="rotunda-hint">Click any pedestal to inspect · Drag to orbit</div>
+    <div class="wing-label east">
+      <div>
+        <strong>EAST ARC · SECOND KIND (X–XVIII)</strong>
+        <small>Violates Entropy Increase (2nd Law)</small>
+      </div>
+      <span class="wing-dot second"></span>
+    </div>
+  </div>
+
+  <!-- Bottom Control Dock -->
+  <footer class="bottom-dock">
+    <div class="dock-primary">
+      <!-- Reality / Dream Switch -->
+      <div class="mode-switch" role="group" aria-label="Physics Mode">
+        <button id="btn-mode-dream" class="mode-btn active" title="Show the inventor's impossible fantasy (R)">
+          ✦ Inventor's Dream
+        </button>
+        <button id="btn-mode-reality" class="mode-btn" title="Enforce Laws of Thermodynamics (R)">
+          ⚖ Physical Reality
+        </button>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <!-- Action Controls -->
+      <button id="btn-kick" class="action-btn" title="Give the machine an external mechanical or thermal kick (K)">
+        ⚡ Perturb / Kick
+      </button>
+      <button id="btn-vectors" class="action-btn active" title="Toggle 3D Force, Flux & Center-of-Mass Vectors (V)">
+        ◈ Force &amp; Flux Vectors
+      </button>
+      <button id="btn-pause" class="action-btn icon-only" title="Pause / Resume Simulation (Space)">
+        ❚❚
+      </button>
+      <button id="btn-reset-cam" class="action-btn icon-only" title="Reset Camera Angle">
+        ⌖
+      </button>
+    </div>
+
+    <!-- Compact Exhibit Strip -->
+    <div class="dock-strip">
+      <button id="btn-prev" class="nav-arrow" title="Previous Exhibit (←)">‹</button>
+      <div class="kind-filter-pills">
+        <button class="filter-pill active" data-filter="all">All 18</button>
+        <button class="filter-pill kind-1" data-filter="1">1st Kind (9)</button>
+        <button class="filter-pill kind-2" data-filter="2">2nd Kind (9)</button>
+      </div>
+      <div id="exhibit-pills" class="exhibit-pills" role="tablist" aria-label="Exhibits"></div>
+      <button id="btn-next" class="nav-arrow" title="Next Exhibit (→)">›</button>
+    </div>
+  </footer>
+
+  <!-- Full Exhibition Catalog & Thermodynamic Primer Modal -->
+  <div id="atlas-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="atlas-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="atlas-title">Exhibition Catalog &amp; Thermodynamic Taxonomy</h2>
+          <p>Eighteen landmark historical mechanisms and thought experiments across nine centuries.</p>
+        </div>
+        <button id="btn-close-atlas" class="close-btn" aria-label="Close catalog">✕</button>
+      </div>
+
+      <div class="laws-primer">
+        <div class="law-card first">
+          <div class="law-card-head">
+            <span class="law-badge">FIRST KIND · PMM1</span>
+            <span class="law-eq">ΔU = Q − W &nbsp;·&nbsp; ∮ dE = 0</span>
+          </div>
+          <p>Claims to produce net mechanical work without consuming an external energy source—creating energy <em>ex nihilo</em>. Defeated by the <strong>First Law of Thermodynamics</strong> and the path-independence of conservative force fields (gravity, hydrostatics, static magnetism).</p>
+        </div>
+        <div class="law-card second">
+          <div class="law-card-head">
+            <span class="law-badge">SECOND KIND · PMM2</span>
+            <span class="law-eq">ΔS<sub>univ</sub> ≥ 0 &nbsp;·&nbsp; η ≤ 1 − T<sub>c</sub>/T<sub>h</sub></span>
+          </div>
+          <p>Conserves total energy, yet attempts to spontaneously convert ambient heat from a <em>single</em> thermal reservoir into continuous work (100% efficiency) or lower entropy without paying an entropic cost. Defeated by the <strong>Second Law</strong>, thermal back-action, and Landauer's Principle.</p>
+        </div>
+      </div>
+
+      <div id="catalog-grid" class="catalog-grid"></div>
+    </div>
+  </div>
+
+  <!-- Loading Veil -->
+  <div id="loading-veil" class="loading-veil">
+    <div class="loader-astrolabe"></div>
+    <p>Assembling 18 Thermodynamic Instruments…</p>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
