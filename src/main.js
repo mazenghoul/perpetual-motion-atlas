@@ -29,9 +29,13 @@ const sound = new Soundscape();
 // =========================================================================
 // SCENE, RENDERER & LIGHTING
 // =========================================================================
+function isMobileViewport() {
+  return window.innerWidth <= 820;
+}
+
 const container = document.getElementById('canvas-container');
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobileViewport() ? 1.75 : 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.18;
@@ -54,7 +58,7 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.065;
 controls.maxPolarAngle = Math.PI * 0.485;
 controls.minDistance = 2.4;
-controls.maxDistance = 58;
+controls.maxDistance = 76;
 
 // Museum Lighting
 const hemiLight = new THREE.HemisphereLight(0xd9e8ff, 0x1a1510, 0.72);
@@ -226,12 +230,44 @@ const camTransition = {
   endTarget: new THREE.Vector3()
 };
 
+function updateCameraFov() {
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  camera.aspect = aspect;
+  // Slightly wider vertical FOV on portrait phones so tall/wide mechanisms stay fully framed
+  camera.fov = aspect < 1 ? THREE.MathUtils.clamp(44 + (1 - aspect) * 18, 44, 54) : 44;
+  camera.updateProjectionMatrix();
+}
+
+function getRotundaPose() {
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  if (aspect < 0.85) {
+    // Portrait phone: elevated high-angle vista so both West & East arcs fit completely
+    return {
+      pos: new THREE.Vector3(0, 34.0, 48.0),
+      target: new THREE.Vector3(0, -0.5, 0)
+    };
+  }
+  return {
+    pos: new THREE.Vector3(0, 23.5, 36.0),
+    target: new THREE.Vector3(0, 0.2, 0)
+  };
+}
+
 function computeFocusPose(index) {
   const inst = exhibitInstances[index];
   const { pos, target } = inst.meta.camera;
-  // Subtle framing offset so the exhibit centers gracefully between left plaque & right dossier
-  const localCam = new THREE.Vector3(pos[0] + 0.35, pos[1] + 0.15, pos[2] * 1.12);
-  const localTgt = new THREE.Vector3(target[0] + 0.28, target[1] - 0.12, target[2]);
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  const mobile = isMobileViewport();
+  const dossierOpenDesktop = !mobile && !document.getElementById('dossier-panel').classList.contains('collapsed');
+
+  // Pull back smoothly on narrow portrait viewports so full machine sits cleanly between top plaque & bottom dock
+  const distScale = aspect < 0.95 ? THREE.MathUtils.clamp(1.08 / Math.max(0.56, aspect), 1.15, 1.88) : 1.12;
+  const xCamOffset = dossierOpenDesktop ? 0.35 : 0;
+  const xTgtOffset = dossierOpenDesktop ? 0.28 : 0;
+  const yTgtOffset = mobile ? -0.06 : -0.12;
+
+  const localCam = new THREE.Vector3(pos[0] + xCamOffset, pos[1] + (mobile ? 0.28 : 0.15), pos[2] * distScale);
+  const localTgt = new THREE.Vector3(target[0] + xTgtOffset, target[1] + yTgtOffset, target[2]);
   inst.root.updateMatrixWorld(true);
   return {
     pos: localCam.applyMatrix4(inst.root.matrixWorld),
@@ -349,6 +385,8 @@ const els = {
   modeBanner: document.getElementById('mode-status-banner'),
   modeBannerText: document.getElementById('mode-status-text'),
   dossierPanel: document.getElementById('dossier-panel'),
+  dossierBackdrop: document.getElementById('dossier-backdrop'),
+  btnCloseDossier: document.getElementById('btn-close-dossier'),
   dossierCategory: document.getElementById('dossier-category'),
   dossierLaw: document.getElementById('dossier-law'),
   dossierEq: document.getElementById('dossier-equation'),
@@ -432,6 +470,13 @@ function syncModeUI() {
     : 'PHYSICAL REALITY · Laws of Thermodynamics Enforced';
 }
 
+function setDossierOpen(open) {
+  els.dossierPanel.classList.toggle('collapsed', !open);
+  els.btnTogglePanel.classList.toggle('active', open);
+  els.btnTogglePanel.setAttribute('aria-pressed', String(open));
+  els.dossierBackdrop.classList.toggle('hidden', !(open && isMobileViewport()));
+}
+
 function selectExhibit(index, immediate = false) {
   state.activeIndex = (index + EXHIBITS.length) % EXHIBITS.length;
   const ex = EXHIBITS[state.activeIndex];
@@ -443,10 +488,8 @@ function selectExhibit(index, immediate = false) {
     els.rotundaBanner.classList.add('hidden');
     els.badge.classList.remove('hidden');
     els.rotundaTooltip.classList.add('hidden');
-    if (dossierWasOpenBeforeRotunda) {
-      els.dossierPanel.classList.remove('collapsed');
-      els.btnTogglePanel.classList.add('active');
-      els.btnTogglePanel.setAttribute('aria-pressed', 'true');
+    if (dossierWasOpenBeforeRotunda && !isMobileViewport()) {
+      setDossierOpen(true);
     }
   }
 
@@ -499,17 +542,14 @@ function toggleRotundaMode() {
 
   if (state.rotundaMode) {
     dossierWasOpenBeforeRotunda = !els.dossierPanel.classList.contains('collapsed');
-    els.dossierPanel.classList.add('collapsed');
-    els.btnTogglePanel.classList.remove('active');
-    els.btnTogglePanel.setAttribute('aria-pressed', 'false');
-    flyCameraTo(new THREE.Vector3(0, 23.5, 36.0), new THREE.Vector3(0, 0.2, 0));
+    setDossierOpen(false);
+    const rPose = getRotundaPose();
+    flyCameraTo(rPose.pos, rPose.target);
     sound.playChime(392, 0.4, 0.07);
   } else {
     els.rotundaTooltip.classList.add('hidden');
-    if (dossierWasOpenBeforeRotunda) {
-      els.dossierPanel.classList.remove('collapsed');
-      els.btnTogglePanel.classList.add('active');
-      els.btnTogglePanel.setAttribute('aria-pressed', 'true');
+    if (dossierWasOpenBeforeRotunda && !isMobileViewport()) {
+      setDossierOpen(true);
     }
     const pose = computeFocusPose(state.activeIndex);
     flyCameraTo(pose.pos, pose.target);
@@ -556,7 +596,8 @@ els.btnPause.addEventListener('click', () => {
 
 els.btnResetCam.addEventListener('click', () => {
   if (state.rotundaMode) {
-    flyCameraTo(new THREE.Vector3(0, 23.5, 36.0), new THREE.Vector3(0, 0.2, 0));
+    const rPose = getRotundaPose();
+    flyCameraTo(rPose.pos, rPose.target);
   } else {
     const pose = computeFocusPose(state.activeIndex);
     flyCameraTo(pose.pos, pose.target);
@@ -566,6 +607,7 @@ els.btnResetCam.addEventListener('click', () => {
 els.btnRotunda.addEventListener('click', toggleRotundaMode);
 
 els.btnAtlas.addEventListener('click', () => {
+  if (isMobileViewport()) setDossierOpen(false);
   renderCatalogModal();
   els.atlasModal.classList.remove('hidden');
 });
@@ -575,10 +617,12 @@ els.atlasModal.addEventListener('click', (e) => {
 });
 
 els.btnTogglePanel.addEventListener('click', () => {
-  const collapsed = els.dossierPanel.classList.toggle('collapsed');
-  els.btnTogglePanel.classList.toggle('active', !collapsed);
-  els.btnTogglePanel.setAttribute('aria-pressed', String(!collapsed));
+  const isCurrentlyClosed = els.dossierPanel.classList.contains('collapsed');
+  setDossierOpen(isCurrentlyClosed);
 });
+
+els.btnCloseDossier.addEventListener('click', () => setDossierOpen(false));
+els.dossierBackdrop.addEventListener('click', () => setDossierOpen(false));
 
 els.btnAudio.addEventListener('click', () => {
   const on = sound.toggle();
@@ -688,19 +732,48 @@ renderer.domElement.addEventListener('pointermove', (e) => {
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (!state.rotundaMode) return;
   const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-  if (moved < 6 && hoveredIdx !== -1) {
-    selectExhibit(hoveredIdx);
+  if (moved < 12) {
+    // Perform fresh raycast on tap so touch screens without hover work seamlessly
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(clickTargets, false);
+    if (hits.length > 0) {
+      selectExhibit(hits[0].object.userData.exhibitIndex);
+    }
   }
 });
 
 // =========================================================================
-// RESIZE HANDLER
+// RESIZE & ORIENTATION HANDLER
 // =========================================================================
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
+let wasMobile = isMobileViewport();
+
+function handleViewportChange() {
+  const nowMobile = isMobileViewport();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, nowMobile ? 1.75 : 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
-});
+  updateCameraFov();
+
+  if (nowMobile !== wasMobile) {
+    wasMobile = nowMobile;
+    setDossierOpen(!nowMobile && !state.rotundaMode);
+  } else if (!nowMobile) {
+    els.dossierBackdrop.classList.add('hidden');
+  }
+
+  // Gently re-frame the current view for the new aspect ratio
+  if (state.rotundaMode) {
+    const rPose = getRotundaPose();
+    flyCameraTo(rPose.pos, rPose.target, true);
+  } else {
+    const pose = computeFocusPose(state.activeIndex);
+    flyCameraTo(pose.pos, pose.target, true);
+  }
+}
+
+window.addEventListener('resize', handleViewportChange);
+window.addEventListener('orientationchange', () => setTimeout(handleViewportChange, 150));
 
 // =========================================================================
 // ANIMATION LOOP
@@ -780,6 +853,8 @@ function animate(now) {
 // =========================================================================
 // INITIALIZATION
 // =========================================================================
+updateCameraFov();
+setDossierOpen(!isMobileViewport());
 syncModeUI();
 selectExhibit(0, true);
 requestAnimationFrame(animate);

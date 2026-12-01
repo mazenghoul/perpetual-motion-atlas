@@ -32,11 +32,14 @@
 html, body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background: radial-gradient(circle at 50% 35%, #11182c 0%, #070a12 68%, #04050a 100%);
   color: var(--text-main);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
 
@@ -44,12 +47,36 @@ html, body {
   position: fixed;
   inset: 0;
   z-index: 1;
+  touch-action: none;
 }
 
 #canvas-container canvas {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
+}
+
+/* Responsive desktop/mobile label helpers */
+.label-mobile { display: none; }
+.label-desktop { display: inline; }
+
+.dossier-mobile-bar { display: none; }
+.dossier-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(4, 6, 12, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: opacity 0.25s ease;
+}
+.dossier-backdrop.hidden {
+  display: none;
+}
+
+.panel-toggle-btn {
+  padding: 7px 10px;
 }
 
 /* Subtle vignette overlay to give museum depth without blocking clicks */
@@ -1056,19 +1083,307 @@ input[type="range"]::-webkit-slider-thumb {
   }
 }
 
-@media (max-width: 720px) {
-  .dossier-panel {
-    top: auto;
-    right: 12px;
-    left: 12px;
-    bottom: 124px;
-    width: auto;
-    max-height: 44vh;
+/* =========================================================================
+   MOBILE & COMPACT TABLET OPTIMIZATION (<= 820px)
+   Zero-overlap 3D stage + native slide-up bottom sheet dossier
+   ========================================================================= */
+@media (max-width: 820px) {
+  .label-desktop { display: none; }
+  .label-mobile { display: inline; }
+
+  /* Compact single-row top bar */
+  .top-bar {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 8px;
+    gap: 8px;
   }
-  .exhibit-badge h2 {
-    font-size: 18px;
+
+  .brand {
+    gap: 8px;
+    min-width: 0;
   }
+
+  .brand-emblem svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .brand-text h1 {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .brand-text p {
     display: none;
+  }
+
+  .top-actions {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .pill-btn {
+    padding: 6px 10px;
+    font-size: 11px;
+    gap: 5px;
+    min-height: 32px;
+  }
+
+  .icon-btn {
+    padding: 6px 8px;
+    min-height: 32px;
+  }
+
+  /* Compact exhibit title plaque tucked neatly under header */
+  .exhibit-badge {
+    top: calc(52px + env(safe-area-inset-top, 0px));
+    left: 12px;
+    right: 12px;
+    max-width: none;
+  }
+
+  .badge-top {
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+
+  .badge-numeral {
+    font-size: 11px;
+    padding: 1px 6px;
+  }
+
+  .badge-kind {
+    font-size: 9.5px;
+    padding: 2px 7px;
+    letter-spacing: 0.08em;
+  }
+
+  .exhibit-badge h2 {
+    font-size: 17px;
+    line-height: 1.15;
+  }
+
+  .exhibit-badge p {
+    font-size: 13px;
+    margin-top: 1px;
+  }
+
+  .mode-status {
+    margin-top: 5px;
+    padding: 3px 8px;
+    font-size: 9.5px;
+  }
+
+  /* Transform Scientific Dossier into a native slide-up bottom sheet */
+  .dossier-panel {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 72dvh;
+    z-index: 40;
+    border-radius: 18px 18px 0 0;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    background: rgba(10, 14, 24, 0.96);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translateY(0);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  }
+
+  .dossier-panel.collapsed {
+    transform: translateY(105%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dossier-mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    padding: 14px 14px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
+
+  .sheet-handle {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(224, 174, 92, 0.42);
+  }
+
+  .sheet-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--brass-soft);
+  }
+
+  .sheet-close {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .dossier-scroll {
+    padding: 12px 14px 18px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Compact, non-overlapping bottom dock */
+  .bottom-dock {
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 16px);
+    gap: 6px;
+  }
+
+  .dock-primary {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .dock-primary::-webkit-scrollbar { display: none; }
+
+  .mode-switch {
+    flex-shrink: 0;
+  }
+
+  .mode-btn {
+    padding: 6px 10px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .dock-divider {
+    display: none;
+  }
+
+  .action-btn {
+    padding: 6px 9px;
+    font-size: 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 32px;
+  }
+
+  .action-btn.icon-only {
+    padding: 6px 9px;
+  }
+
+  .dock-strip {
+    padding: 5px 6px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+
+  .nav-arrow {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+
+  .kind-filter-pills {
+    gap: 3px;
+    padding-right: 5px;
+  }
+
+  .filter-pill {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+
+  .exhibit-pills {
+    -webkit-overflow-scrolling: touch;
+    gap: 4px;
+  }
+
+  .exhibit-pill {
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+
+  /* Mobile-friendly Catalog Modal */
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-height: 90dvh;
+    border-radius: 14px;
+  }
+
+  .modal-header {
+    padding: 14px 14px 10px;
+  }
+
+  .modal-header h2 {
+    font-size: 16px;
+  }
+
+  .laws-primer {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .catalog-grid {
+    padding: 12px 14px 16px;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+/* Extra-narrow phones (<= 400px) */
+@media (max-width: 400px) {
+  .brand-text h1 {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .pill-btn {
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+
+  .mode-btn {
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+
+  .exhibit-badge h2 {
+    font-size: 15.5px;
+  }
+}
+
+/* Compact landscape phones */
+@media (max-height: 500px) and (max-width: 960px) {
+  .exhibit-badge p,
+  .mode-status {
+    display: none;
+  }
+  .exhibit-badge {
+    top: calc(46px + env(safe-area-inset-top, 0px));
+  }
+  .exhibit-badge h2 {
+    font-size: 15px;
+  }
+  .bottom-dock {
+    bottom: 6px;
+    gap: 4px;
   }
 }

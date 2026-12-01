@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#06080e" />
   <title>Perpetuum Impossibile — Interactive 3D Atlas of Perpetual Motion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -48,10 +49,12 @@
     <nav class="top-actions" aria-label="View Modes">
       <button id="btn-rotunda" class="pill-btn" title="Toggle Grand Rotunda Gallery View (G)">
         <span class="dot-icon"></span>
-        <span>Grand Rotunda (18)</span>
+        <span class="label-desktop">Grand Rotunda (18)</span>
+        <span class="label-mobile">Rotunda</span>
       </button>
       <button id="btn-atlas" class="pill-btn" title="Open Full Exhibition Index (A)">
-        <span>Catalog &amp; Laws</span>
+        <span class="label-desktop">Catalog &amp; Laws</span>
+        <span class="label-mobile">Catalog</span>
       </button>
       <button id="btn-audio" class="icon-btn" title="Toggle Ambient Mechanical Soundscape (M)" aria-pressed="false">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -61,11 +64,12 @@
           <line id="audio-mute-line" x1="22" y1="2" x2="2" y2="22" stroke="#ff6b4a" stroke-width="2" />
         </svg>
       </button>
-      <button id="btn-toggle-panel" class="icon-btn" title="Toggle Scientific Dossier (I)" aria-pressed="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+      <button id="btn-toggle-panel" class="pill-btn panel-toggle-btn active" title="Toggle Scientific Dossier (I)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
           <rect x="3" y="3" width="18" height="18" rx="2" />
           <line x1="15" y1="3" x2="15" y2="21" />
         </svg>
+        <span class="label-mobile">Info</span>
       </button>
     </nav>
   </header>
@@ -84,8 +88,16 @@
     </div>
   </aside>
 
-  <!-- Right Floating Scientific Dossier -->
+  <!-- Mobile Dossier Backdrop -->
+  <div id="dossier-backdrop" class="dossier-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- Right Floating Scientific Dossier (Slide-up Bottom Sheet on Mobile) -->
   <aside id="dossier-panel" class="dossier-panel" aria-label="Scientific Dossier">
+    <div class="dossier-mobile-bar">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <span class="sheet-title">Scientific Dossier &amp; Controls</span>
+      <button id="btn-close-dossier" class="close-btn sheet-close" aria-label="Close dossier">✕</button>
+    </div>
     <div class="dossier-scroll">
       <div class="dossier-header">
         <span id="dossier-category" class="chip">OVERBALANCED GRAVITY</span>
@@ -170,10 +182,12 @@
       <!-- Reality / Dream Switch -->
       <div class="mode-switch" role="group" aria-label="Physics Mode">
         <button id="btn-mode-dream" class="mode-btn active" title="Show the inventor's impossible fantasy (R)">
-          ✦ Inventor's Dream
+          <span class="label-desktop">✦ Inventor's Dream</span>
+          <span class="label-mobile">✦ Dream</span>
         </button>
         <button id="btn-mode-reality" class="mode-btn" title="Enforce Laws of Thermodynamics (R)">
-          ⚖ Physical Reality
+          <span class="label-desktop">⚖ Physical Reality</span>
+          <span class="label-mobile">⚖ Reality</span>
         </button>
       </div>
 
@@ -181,10 +195,12 @@
 
       <!-- Action Controls -->
       <button id="btn-kick" class="action-btn" title="Give the machine an external mechanical or thermal kick (K)">
-        ⚡ Perturb / Kick
+        <span class="label-desktop">⚡ Perturb / Kick</span>
+        <span class="label-mobile">⚡ Kick</span>
       </button>
       <button id="btn-vectors" class="action-btn active" title="Toggle 3D Force, Flux & Center-of-Mass Vectors (V)">
-        ◈ Force &amp; Flux Vectors
+        <span class="label-desktop">◈ Force &amp; Flux Vectors</span>
+        <span class="label-mobile">◈</span>
       </button>
       <button id="btn-pause" class="action-btn icon-only" title="Pause / Resume Simulation (Space)">
         ❚❚
@@ -198,9 +214,9 @@
     <div class="dock-strip">
       <button id="btn-prev" class="nav-arrow" title="Previous Exhibit (←)">‹</button>
       <div class="kind-filter-pills">
-        <button class="filter-pill active" data-filter="all">All 18</button>
-        <button class="filter-pill kind-1" data-filter="1">1st Kind (9)</button>
-        <button class="filter-pill kind-2" data-filter="2">2nd Kind (9)</button>
+        <button class="filter-pill active" data-filter="all"><span class="label-desktop">All 18</span><span class="label-mobile">All</span></button>
+        <button class="filter-pill kind-1" data-filter="1"><span class="label-desktop">1st Kind (9)</span><span class="label-mobile">1st</span></button>
+        <button class="filter-pill kind-2" data-filter="2"><span class="label-desktop">2nd Kind (9)</span><span class="label-mobile">2nd</span></button>
       </div>
       <div id="exhibit-pills" class="exhibit-pills" role="tablist" aria-label="Exhibits"></div>
       <button id="btn-next" class="nav-arrow" title="Next Exhibit (→)">›</button>
