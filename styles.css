@@ -1098,8 +1098,14 @@ input[type="range"]::-webkit-slider-thumb {
   }
 
   .brand {
-    gap: 8px;
+    gap: 7px;
     min-width: 0;
+    overflow: hidden;
+  }
+
+  .brand-text {
+    min-width: 0;
+    overflow: hidden;
   }
 
   .brand-emblem svg {

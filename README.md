@@ -1,5 +1,9 @@
 # Perpetuum Impossibile — Interactive 3D Atlas of Perpetual Motion
 
+![Perpetuum Impossibile — Interactive 3D Atlas of Perpetual Motion · Created by Mazen Al-Ghoul](./assets/og-preview.jpg)
+
+**Created by Mazen Al-Ghoul** · [Live Interactive 3D Atlas](https://mazenghoul.github.io/perpetual-motion-atlas/)
+
 An artistic, scientifically grounded interactive **Three.js** observatory exploring **18 historical and theoretical perpetual motion machines** of the **First Kind** (violating Conservation of Energy) and **Second Kind** (violating the Second Law of Thermodynamics).
 
 ## Features
